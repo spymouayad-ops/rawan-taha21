@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول - لوحة الإدارة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#f7f4f0] font-['Cairo'] flex items-center justify-center min-h-screen p-4">
+    <div class="max-w-md w-full bg-white p-8 rounded-3xl border border-amber-500/20 shadow-xl shadow-amber-950/5">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-black text-gray-800">🔒 لوحة الإدارة الفاخرة</h2>
+            <p class="text-xs text-amber-700/60 mt-1">سجلي الدخول لتعديل متجركِ وإدارته</p>
+        </div>
+        {% if error %}<div class="bg-red-50 text-red-600 p-3 rounded-xl text-xs text-center mb-4 font-bold">{{ error }}</div>{% endif %}
+        <form method="POST" class="space-y-4">
+            <input type="text" name="username" placeholder="اسم المستخدم" class="w-full p-3.5 border border-gray-200 rounded-xl text-sm focus:outline-amber-600" required>
+            <input type="password" name="password" placeholder="كلمة المرور" class="w-full p-3.5 border border-gray-200 rounded-xl text-sm focus:outline-amber-600" required>
+            <button type="submit" class="w-full bg-amber-800 text-white p-3.5 rounded-xl font-bold text-sm hover:bg-amber-900 transition shadow-lg shadow-amber-900/20">دخول اللوحة</button>
+        </form>
+    </div>
+</body>
+</html>

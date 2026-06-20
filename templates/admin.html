@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة التحكم الفاخرة - Rawan Taha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Cairo', sans-serif; background-color: #fbf9f6; }</style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-7xl mx-auto bg-white p-6 md:p-10 rounded-[2.5rem] border border-amber-600/30 shadow-xl shadow-amber-950/5">
+        
+        <!-- الهيدر العلوي -->
+        <div class="border-b border-amber-600/20 pb-5 mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-black text-gray-800">👑 لوحة التحكم وإدارة هوية المتجر</h1>
+                <p class="text-xs text-amber-700/70 mt-1">تحكمي بالاسم، الصور الرئيسية، الفيديوهات، والقطع الفاخرة بكل سهولة.</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="/" target="_blank" class="text-xs bg-amber-50 border border-amber-300 text-amber-800 px-4 py-2.5 rounded-xl font-bold hover:bg-amber-100">👀 عرض الموقع</a>
+                <a href="/admin/logout" class="text-xs bg-red-50 border border-red-200 text-red-600 px-4 py-2.5 rounded-xl font-bold hover:bg-red-100">تسجيل خروج</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- عمود التحكم بهوية وإعدادات الموقع -->
+            <div class="space-y-6">
+                <div class="bg-[#fdfbfa] p-5 rounded-2xl border-2 border-amber-600/20 shadow-sm">
+                    <h3 class="font-black text-amber-900 text-sm mb-4 border-b border-amber-100 pb-2">✨ التحكم بمظهر وهوية الموقع</h3>
+                    <form action="/api/settings" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">اسم الموقع الأول / الأخير</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" name="site_name_part1" value="{{ settings.site_name_part1 }}" class="p-2.5 border rounded-xl text-xs bg-white border-gray-200" required>
+                                <input type="text" name="site_name_part2" value="{{ settings.site_name_part2 }}" class="p-2.5 border rounded-xl text-xs bg-white border-gray-200" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">🖼️ الصورة الرئيسية (مكان الوردة)</label>
+                            <input type="file" name="hero_image" class="w-full p-2 border rounded-xl text-xs bg-white border-gray-200" accept="image/*">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">🎥 فيديو الخلفية الفخم للمتجر</label>
+                            <input type="file" name="hero_video" class="w-full p-2 border rounded-xl text-xs bg-white border-gray-200" accept="video/mp4">
+                        </div>
+                        <div class="border-t border-amber-100 pt-3 space-y-3">
+                            <label class="block text-xs font-bold text-amber-900">🔗 روابط شبكات التواصل الاجتماعي:</label>
+                            <input type="url" name="whatsapp" value="{{ settings.whatsapp }}" placeholder="رابط الواتساب" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200">
+                            <input type="url" name="instagram" value="{{ settings.instagram }}" placeholder="رابط الإنستغرام" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200">
+                            <input type="url" name="tiktok" value="{{ settings.tiktok }}" placeholder="رابط التيك توك" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200">
+                        </div>
+                        <button type="submit" class="w-full bg-amber-800 text-white font-bold text-xs p-3 rounded-xl hover:bg-amber-900 transition">حفظ وتحديث هوية الموقع</button>
+                    </form>
+                </div>
+
+                <!-- فورم إضافة منتجات -->
+                <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="font-bold text-gray-800 text-sm mb-4">➕ إضافة قطعة جديدة للمتجر</h3>
+                    <form id="prodForm" onsubmit="saveProduct(event)" class="space-y-3">
+                        <input type="text" id="name" placeholder="اسم القطعة (عباءة، طقم..)" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200" required>
+                        <input type="number" id="price" placeholder="السعر (₪)" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200" required>
+                        <input type="text" id="sizes" placeholder="المقاسات (مثل: S, M, L)" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200" required>
+                        <input type="text" id="colors" placeholder="الألوان المتاحة (مثل: بيج, أسود)" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200" required>
+                        <textarea id="desc" placeholder="وصف القطعة والتصميم الفاخر" class="w-full p-2.5 border rounded-xl text-xs bg-white border-gray-200 h-20 resize-none" required></textarea>
+                        <input type="file" id="image" class="w-full p-2 border rounded-xl text-xs bg-white border-gray-200" accept="image/*">
+                        <button type="submit" class="w-full bg-emerald-700 text-white font-bold text-xs p-3 rounded-xl hover:bg-emerald-800 transition">حفظ ونشر المنتج</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- جداول العرض والمتابعة -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white p-5 border border-gray-200 rounded-2xl shadow-sm">
+                    <h3 class="font-bold text-gray-700 text-xs mb-3">👗 القطع المعروضة بالمتجر حالياً</h3>
+                    <div class="border rounded-xl overflow-hidden">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-gray-50 text-gray-600 font-bold border-b">
+                                <tr><th class="p-3">الصورة</th><th class="p-3">الاسم</th><th class="p-3">السعر</th><th class="p-3 text-center">الإجراءات</th></tr>
+                            </thead>
+                            <tbody id="prodTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- جدول الطلبات المحدث مع أزرار التأكيد والحذف -->
+                <div class="bg-white p-5 border border-gray-200 rounded-2xl shadow-sm">
+                    <h3 class="font-bold text-gray-700 text-xs mb-3">📦 كشف وطلبات الزبائن الفورية</h3>
+                    <div class="border rounded-xl overflow-hidden">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-gray-50 text-gray-600 font-bold border-b">
+                                <tr>
+                                    <th class="p-3">الزبون بيانات الاتصال</th>
+                                    <th class="p-3">تفاصيل القطعة المطلوبة</th>
+                                    <th class="p-3">حالة الطلب</th>
+                                    <th class="p-3 text-center">إجراءات التحكم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        async function loadAdminData() {
+            // تحميل جدول المنتجات
+            const resP = await fetch('/api/products'); const products = await resP.json();
+            document.getElementById('prodTable').innerHTML = products.map(p => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3"><img src="${p.image}" class="w-10 h-10 object-cover rounded border"></td>
+                    <td class="p-3 font-bold text-gray-800">${p.name}</td>
+                    <td class="p-3 text-amber-700 font-bold">${p.price} ₪</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteProduct(${p.id})" class="bg-red-50 text-red-600 px-3 py-1 rounded-lg hover:bg-red-100 font-bold">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // تحميل جدول الطلبات بالتعديلات الجديدة والأزرار التفاعلية
+            const resO = await fetch('/api/orders'); const orders = await resO.json();
+            const orderTable = document.getElementById('orderTable');
+            if(orders.length === 0) { orderTable.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-400">لا توجد طلبات جديدة بعد.</td></tr>`; return; }
+            
+            orderTable.innerHTML = orders.map(o => {
+                // تحديد لون خلفية الحالة بناءً على نوعها
+                const isConfirmed = o.status.includes('تأكيد');
+                const badgeClass = isConfirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+                
+                return `
+                <tr class="border-b text-[11px] hover:bg-gray-50/50">
+                    <td class="p-3"><b>${o.customer_name}</b><br><span class="text-gray-500">${o.customer_phone} - ${o.customer_location}</span></td>
+                    <td class="p-3"><b>${o.product_name}</b><br><span class="text-amber-800">الون: ${o.color} | مقاس: ${o.size}</span></td>
+                    <td class="p-3"><span class="px-2.5 py-1 rounded-md font-bold ${badgeClass}">${o.status}</span></td>
+                    <td class="p-3 text-center space-x-1 space-x-reverse">
+                        ${!isConfirmed ? `<button onclick="confirmOrder(${o.id})" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg hover:bg-emerald-700 font-bold transition">🟢 تأكيد</button>` : ''}
+                        <button onclick="deleteOrder(${o.id})" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg hover:bg-red-100 font-bold transition">🔴 حذف</button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // دالة تأكيد الطلب الفورية
+        async function confirmOrder(id) {
+            const res = await fetch(`/api/orders/${id}/confirm`, { method: 'POST' });
+            if (res.ok) {
+                loadAdminData();
+            } else {
+                alert("حدث خطأ أثناء تأكيد الطلب.");
+            }
+        }
+
+        // دالة حذف الطلب الفورية
+        async function deleteOrder(id) {
+            if(confirm("هل أنتِ متأكدة من رغبتكِ في حذف هذا الطلب نهائياً؟")) {
+                const res = await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    loadAdminData();
+                } else {
+                    alert("حدث خطأ أثناء حذف الطلب.");
+                }
+            }
+        }
+
+        async function saveProduct(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('name', document.getElementById('name').value);
+            formData.append('price', document.getElementById('price').value);
+            formData.append('sizes', document.getElementById('sizes').value);
+            formData.append('colors', document.getElementById('colors').value);
+            formData.append('desc', document.getElementById('desc').value);
+            if(document.getElementById('image').files[0]) formData.append('image', document.getElementById('image').files[0]);
+
+            await fetch('/api/products', { method: 'POST', body: formData });
+            alert("✅ تم إضافة وحفظ القطعة بنجاح!"); document.getElementById('prodForm').reset(); loadAdminData();
+        }
+
+        async function deleteProduct(id) { if(confirm("حذف المنتج؟")) { await fetch(`/api/products/${id}`, { method: 'DELETE' }); loadAdminData(); } }
+        document.addEventListener("DOMContentLoaded", loadAdminData);
+    </script>
+</body>
+</html>
